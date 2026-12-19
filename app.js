@@ -527,7 +527,10 @@ document.getElementById("back-btn").addEventListener("click", () => {
 history.pushState({ appGuard: true }, "", location.href);
 
 window.addEventListener("popstate", () => {
-  if (state.screen === "register" || state.screen === "detail") {
+  if (!document.getElementById("photo-lightbox").hidden) {
+    history.pushState({ appGuard: true }, "", location.href);
+    closeLightbox();
+  } else if (state.screen === "register" || state.screen === "detail") {
     history.pushState({ appGuard: true }, "", location.href);
     showScreen(state.returnScreen || "collection");
   }
@@ -1057,10 +1060,39 @@ function setDetailEditing(editing) {
 }
 
 document.getElementById("detail-photo-front-slot").addEventListener("click", () => {
-  if (state.editing) document.getElementById("e-photo-front").click();
+  if (state.editing) {
+    document.getElementById("e-photo-front").click();
+  } else {
+    openLightboxFromPhoto("detail-photo-front");
+  }
 });
 document.getElementById("detail-photo-back-slot").addEventListener("click", () => {
-  if (state.editing) document.getElementById("e-photo-back").click();
+  if (state.editing) {
+    document.getElementById("e-photo-back").click();
+  } else {
+    openLightboxFromPhoto("detail-photo-back");
+  }
+});
+
+// --- 写真の拡大表示(タップで全画面表示) ---
+function openLightboxFromPhoto(photoElId) {
+  const img = document.querySelector(`#${photoElId} img`);
+  if (!img) return;
+  document.getElementById("lightbox-img").src = img.src;
+  document.getElementById("photo-lightbox").hidden = false;
+}
+
+function closeLightbox() {
+  document.getElementById("photo-lightbox").hidden = true;
+  document.getElementById("lightbox-img").src = "";
+}
+
+document.getElementById("photo-lightbox").addEventListener("click", (e) => {
+  if (e.target.id !== "lightbox-img") closeLightbox();
+});
+document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !document.getElementById("photo-lightbox").hidden) closeLightbox();
 });
 
 async function applyDetailPhotoEdit(inputId, applyPending) {
