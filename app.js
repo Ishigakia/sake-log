@@ -933,6 +933,9 @@ async function renderSearchResults() {
 
 document.getElementById("search-input").addEventListener("input", (e) => {
   state.searchQuery = e.target.value;
+  // 文字入力したら、選択中の場所タグによる絞り込みは自動解除する
+  // (タグが残ったままだと文字検索と二重に絞り込まれ、結果が出ないように見えてしまうため)
+  if (state.searchQuery.trim() && state.searchPlaceTag) state.searchPlaceTag = "";
   renderSearchResults();
 });
 
