@@ -858,7 +858,11 @@ function renderSearchPlaceTags() {
     btn.className = "place-tag";
     btn.textContent = `#${place} ${counts[place]}件`;
     btn.addEventListener("click", () => {
+      // ハッシュタグを選んだら、入力中の文字検索は解除してタグの絞り込みだけにする
+      // (両方残ると二重に絞り込まれて結果が出ないように見えてしまうため)
       state.searchPlaceTag = place;
+      state.searchQuery = "";
+      document.getElementById("search-input").value = "";
       renderSearchResults();
     });
     tagsEl.appendChild(btn);
